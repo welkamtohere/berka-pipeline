@@ -1,11 +1,4 @@
-"""Upload SEKALI: 8 file mentah Berka dari data/raw/ ke MinIO (bucket `raw`, folder `berka/`).
 
-    python src/upload_raw.py            # lewati objek yang sudah ada
-    python src/upload_raw.py --force    # timpa
-
-Bukan bagian `make pipeline`. File diunggah apa adanya (tanpa transformasi).
-Butuh MinIO jalan (`docker compose up -d`) dan .env: MINIO_ENDPOINT, MINIO_ROOT_USER, MINIO_ROOT_PASSWORD, MINIO_BUCKET.
-"""
 import argparse
 import os
 from pathlib import Path

@@ -1,11 +1,4 @@
-"""Muat 8 file mentah ke `bronze.*` (semua kolom STRING, tanpa transformasi). Aman diulang, tetapi tidak perlu tiap run.
 
-    python src/load_bronze.py                         # sumber MinIO, target sesuai WAREHOUSE di .env
-    python src/load_bronze.py --target duckdb         # cadangan: data/berka.duckdb
-    python src/load_bronze.py --source local          # baca dari data/raw (tanpa MinIO)
-
-Cetak OK atau BEDA (jumlah baris file vs tabel) per tabel.
-"""
 import argparse
 import csv
 import os

@@ -1,22 +1,4 @@
-"""
-DAG 1: Pipeline (data mentah -> bronze -> silver -> gold -> marts)
 
-  check_raw_files  <- 8 file mentah ada di data/raw
-        |
-  bronze           <- load_bronze.py --source local (CREATE OR REPLACE)
-        |
-  silver           <- dbt run + test (silver_trans; jumlah baris, cast tidak gagal)
-        |
-  gold             <- dbt run + test (dimensi + fakta; PK, FK, jumlah baris, rentang tanggal)
-        |
-Tes dbt yang gagal membuat task merah, jadi pipeline berhenti di situ (quality gate).
-        |
-  marts            <- dbt run + test (daily/monthly/operation/ksymbol summary, spike_days)
-        |
-  trigger_report   <- memulai berka_report
-
-Upload ke MinIO dijalankan sekali di luar Airflow (make upload-raw).
-"""
 from datetime import datetime
 
 from airflow import DAG

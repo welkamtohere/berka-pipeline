@@ -89,8 +89,4 @@ Semua pengecekan kualitas ada di dbt. Pipeline berhenti bila ada tes yang gagal:
 
 - tes per kolom di file `.yml`: PK unik dan tidak kosong, FK tidak kosong dan nyambung ke dimensi, nilai `direction` hanya IN/OUT
 - tes singular di `tests/dbt/`: jumlah baris bronze = silver = fakta, rentang tanggal 1993-01-01 sampai 1998-12-31, dan tidak ada nilai yang hilang diam-diam karena `TRY_CAST` gagal
-## Catatan
 
-- `trans_id` tidak berurutan waktu, jadi urutan dalam satu hari tidak pasti (diurut tanggal lalu `trans_id`).
-- Hari lonjakan (jumlah transaksi sehari >= 3x rata-rata 30 hari sebelumnya dan >= 100): 71 hari, semuanya akhir bulan (bunga dan biaya dibukukan saat itu), jadi diberi label "lonjakan akhir bulan (rutin)".
-- Tabel produk (pinjaman, kartu, order, client) belum dikerjakan (V2).

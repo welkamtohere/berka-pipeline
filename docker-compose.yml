@@ -1,5 +1,5 @@
 # MinIO: penyimpanan objek (S3-compatible) untuk file mentah. Jalankan: docker compose up -d
-# Konsol web: http://localhost:9001
+# Konsol web: http://localhost:19001 (API: http://localhost:19000)
 services:
   minio:
     image: quay.io/minio/minio:latest 

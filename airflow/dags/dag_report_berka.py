@@ -1,10 +1,3 @@
-"""
-DAG 2: Report (laporan bulanan ke Telegram, dipicu berka_pipeline)
-
-  telegram   <- src/notify_telegram.py untuk bulan dari conf["month"]
-
-Mengirim pesan nyata (token dan chat id dibaca dari .env).
-"""
 from datetime import datetime
 
 from airflow import DAG

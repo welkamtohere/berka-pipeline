@@ -1,6 +1,3 @@
--- TRY_CAST diam-diam menghasilkan NULL kalau gagal.
--- Gagal kalau ada nilai yang di bronze berisi, tapi hasil cast-nya NULL.
--- Tipe harus sama dengan models/silver/silver_trans.sql.
 -- depends_on: {{ ref('silver_trans') }}
 select trans_id, account_id, amount, balance
 from {{ source('bronze', 'trans') }}
