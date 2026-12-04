@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: ksymbol_summary
+    description: "Jumlah dan total transaksi per tujuan transaksi (k_symbol)."
+    columns:
+      - name: ksymbol_key
+        data_tests: [unique, not_null]
+      - name: ksymbol_name
+        data_tests: [not_null]
+      - name: transaction_count
+        data_tests: [not_null]
+      - name: total_amount
+        data_tests: [not_null]

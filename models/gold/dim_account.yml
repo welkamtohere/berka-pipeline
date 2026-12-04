@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: dim_account
+    description: "Dimensi rekening (4.500 baris)."
+    columns:
+      - name: account_key
+        description: "Primary key."
+        data_tests: [unique, not_null]
+      - name: district_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_district')
+                field: district_id
+          

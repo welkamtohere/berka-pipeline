@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: dim_ksymbol
+    description: "Dimensi tujuan transaksi (k_symbol): kode asli + terjemahan Indonesia."
+    columns:
+      - name: ksymbol_key
+        description: "Kode k_symbol asli, atau '(tanpa simbol)'."
+        data_tests: [unique, not_null]
+      - name: ksymbol_name
+        description: "Terjemahan k_symbol ke dalam bahasa Indonesia."
+        data_tests: [not_null]

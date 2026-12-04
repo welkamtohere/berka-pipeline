@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: fact_transactions
+    description: "Fakta transaksi, satu baris per transaksi."
+    columns:
+      - name: trans_id
+        data_tests: [unique, not_null]
+      - name: date_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: account_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_account')
+                field: account_key
+      - name: operation_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_operation')
+                field: operation_key
+      - name: ksymbol_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_ksymbol')
+                field: ksymbol_key

@@ -1,0 +1,17 @@
+name: berka
+version: "1.0"
+profile: berka
+model-paths: ["models"]
+models:
+  berka:
+    silver:
+      +schema: silver
+      +materialized: table
+    gold:
+      +schema: gold
+      +materialized: table
+    marts:
+      +schema: gold
+      +materialized: table
+flags:
+  require_generic_test_arguments_property: true

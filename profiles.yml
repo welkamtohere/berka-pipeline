@@ -1,0 +1,7 @@
+berka:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: data/berka.duckdb
+      schema: main

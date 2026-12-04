@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: operation_summary
+    description: "Jumlah dan total transaksi per operasi."
+    columns:
+      - name: operation_key
+        data_tests: [unique, not_null]
+      - name: operation_name
+        data_tests: [not_null]
+      - name: transaction_count
+        data_tests: [not_null]
+      - name: total_amount
+        data_tests: [not_null]

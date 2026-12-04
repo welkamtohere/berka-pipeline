@@ -1,0 +1,10 @@
+pandas
+boto3
+duckdb
+streamlit
+python-dotenv
+requests
+pytest
+# Langkah 10 dan 11:
+# dbt-duckdb
+# apache-airflow

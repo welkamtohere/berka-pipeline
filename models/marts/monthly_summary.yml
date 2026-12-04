@@ -1,0 +1,8 @@
+version: 2
+
+models:
+  - name: monthly_summary
+    description: "Ringkasan per bulan (72 bulan)."
+    columns:
+      - name: year_month
+        data_tests: [unique, not_null]

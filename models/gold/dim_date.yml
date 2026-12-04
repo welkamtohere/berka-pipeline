@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: "Dimensi tanggal, satu baris per hari."
+    columns:
+      - name: date_key
+        description: "Format YYYYMMDD (primary key)."
+        data_tests: [unique, not_null]
+      - name: is_month_end
+        description: "Menunjukkan apakah tanggal tersebut adalah akhir bulan."
+        data_tests: [not_null]

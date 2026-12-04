@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: dim_district
+    description: "Dimensi distrik (77 baris)."
+    columns:
+      - name: district_id
+        description: "Primary key."
+        data_tests: [unique, not_null]
+      - name: name
+        description: "Nama distrik."
+        data_tests: [not_null]
+      - name: region
+        description: "Region tempat distrik berada."
+        data_tests: [not_null]
+      - name: inhabitants
+        description: "Jumlah penduduk."
+        data_tests: [not_null]

@@ -1,0 +1,15 @@
+data/raw/*
+!data/raw/.gitkeep
+.env
+*credentials*.json
+*.key.json
+*.duckdb
+*.db
+__pycache__/
+.venv/
+.DS_Store
+dbt_internal_packages/
+
+CLAUDE.md
+support/
+.claude/

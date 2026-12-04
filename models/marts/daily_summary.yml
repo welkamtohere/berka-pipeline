@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: daily_summary
+    description: "Ringkasan per hari (semua 2.191 hari, hari kosong = 0)."
+    columns:
+      - name: summary_date
+        data_tests: [unique, not_null]
+      - name: transaction_count
+        data_tests: [not_null]

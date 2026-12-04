@@ -1,0 +1,17 @@
+# MinIO: penyimpanan objek (S3-compatible) untuk file mentah. Jalankan: docker compose up -d
+# Konsol web: http://localhost:9001
+services:
+  minio:
+    image: quay.io/minio/minio:latest 
+    container_name: berka-minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "19000:9000"
+      - "19001:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      - minio_data:/data
+volumes:
+  minio_data:
