@@ -1,5 +1,6 @@
 version: 2
 
+# Catatan: tes relationships melewatkan NULL, jadi kolom FK juga diberi not_null.
 models:
   - name: fact_transactions
     description: "Fakta transaksi, satu baris per transaksi."
@@ -8,24 +9,28 @@ models:
         data_tests: [unique, not_null]
       - name: date_key
         data_tests:
+          - not_null
           - relationships:
               arguments:
                 to: ref('dim_date')
                 field: date_key
       - name: account_key
         data_tests:
+          - not_null
           - relationships:
               arguments:
                 to: ref('dim_account')
                 field: account_key
       - name: operation_key
         data_tests:
+          - not_null
           - relationships:
               arguments:
                 to: ref('dim_operation')
                 field: operation_key
       - name: ksymbol_key
         data_tests:
+          - not_null
           - relationships:
               arguments:
                 to: ref('dim_ksymbol')

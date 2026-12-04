@@ -9,7 +9,7 @@ data/raw (8 file) --> MinIO (raw/berka/)            [sekali, di luar pipeline]
 data/raw ----------> bronze --> silver --> gold --> marts
                      (STRING)   (bersih)   (star     (ringkasan + lonjakan)
                                            schema)
-                                   \__ quality gate (dbt test + dq_checks.py) __/
+                                   \__ quality gate (dbt test, gagal = berhenti) __/
 marts --> Dashboard (Streamlit)
       --> Telegram (1 pesan per akhir bulan)
 ```
@@ -45,11 +45,11 @@ make upload-raw        # file mentah ke MinIO
 make load-bronze       # MinIO ke tabel bronze di DuckDB
 ```
 
-Pipeline transformasi (silver, gold, quality gate, marts, lonjakan). Berhenti di langkah pertama yang gagal:
+Pipeline transformasi (silver, gold, marts; tiap lapisan dites dbt). Berhenti di langkah pertama yang gagal:
 
 ```bash
 make pipeline
-make test              # tes pytest, termasuk tes bahwa pengecekan benar-benar bisa gagal
+make test              # jalankan semua tes dbt tanpa membangun ulang tabel
 ```
 
 Dashboard:
@@ -71,22 +71,24 @@ cd airflow
 docker compose up -d      # UI: http://localhost:8081
 ```
 
-Dua DAG: `berka_pipeline` (bulanan: cek file, bronze, silver, gold, quality gate, marts) yang memicu `berka_report` (Telegram). Jangan menjalankan `make pipeline` dan DAG bersamaan: DuckDB hanya mengizinkan satu penulis.
+Dua DAG: `berka_pipeline` (bulanan: cek file, bronze, silver, gold, marts; tiap lapisan dbt run + test) yang memicu `berka_report` (Telegram). Jangan menjalankan `make pipeline` dan DAG bersamaan: DuckDB hanya mengizinkan satu penulis.
 
 ## Struktur
 
 ```
-src/       load_bronze.py, upload_raw.py, dq_checks.py, notify_telegram.py
+src/       load_bronze.py, upload_raw.py, notify_telegram.py
 models/    sources.yml, silver/, gold/, marts/   (satu .sql dan satu .yml per model)
 airflow/   docker-compose.yaml, dags/            (dag_pipeline_berka.py, dag_report_berka.py)
 dashboard/ app.py
-tests/     test_dq.py
+tests/dbt/ tes singular dbt (+ schema.yml berisi deskripsinya)
 ```
 
 ## Kualitas data
 
-Pipeline berhenti bila ada data bermasalah: tes dbt (unik, tidak kosong, kunci nyambung, nilai `direction`) dan `src/dq_checks.py` (PK, FK, jumlah baris bronze = silver = fakta, rentang tanggal 1993-01-01 sampai 1998-12-31).
+Semua pengecekan kualitas ada di dbt. Pipeline berhenti bila ada tes yang gagal:
 
+- tes per kolom di file `.yml`: PK unik dan tidak kosong, FK tidak kosong dan nyambung ke dimensi, nilai `direction` hanya IN/OUT
+- tes singular di `tests/dbt/`: jumlah baris bronze = silver = fakta, rentang tanggal 1993-01-01 sampai 1998-12-31, dan tidak ada nilai yang hilang diam-diam karena `TRY_CAST` gagal
 ## Catatan
 
 - `trans_id` tidak berurutan waktu, jadi urutan dalam satu hari tidak pasti (diurut tanggal lalu `trans_id`).

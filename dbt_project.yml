@@ -2,6 +2,7 @@ name: berka
 version: "1.0"
 profile: berka
 model-paths: ["models"]
+test-paths: ["tests/dbt"]   # tes singular dbt; tests/*.py tetap untuk pytest
 models:
   berka:
     silver:

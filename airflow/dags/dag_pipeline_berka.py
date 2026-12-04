@@ -5,11 +5,11 @@ DAG 1: Pipeline (data mentah -> bronze -> silver -> gold -> marts)
         |
   bronze           <- load_bronze.py --source local (CREATE OR REPLACE)
         |
-  silver           <- dbt run + test (silver_trans)
+  silver           <- dbt run + test (silver_trans; jumlah baris, cast tidak gagal)
         |
-  gold             <- dbt run + test (dimensi + fakta)
+  gold             <- dbt run + test (dimensi + fakta; PK, FK, jumlah baris, rentang tanggal)
         |
-  quality_gate     <- src/dq_checks.py (gagal = pipeline berhenti)
+Tes dbt yang gagal membuat task merah, jadi pipeline berhenti di situ (quality gate).
         |
   marts            <- dbt run + test (daily/monthly/operation/ksymbol summary, spike_days)
         |
@@ -34,7 +34,6 @@ with DAG(
     bronze = sh("bronze", "python src/load_bronze.py --source local")
     silver = dbt_layer("silver", "path:models/silver")
     gold = dbt_layer("gold", "path:models/gold")
-    quality_gate = sh("quality_gate", "python src/dq_checks.py")
     marts = dbt_layer("marts", "path:models/marts")
     trigger_report = TriggerDagRunOperator(
         task_id="trigger_report",
@@ -44,4 +43,4 @@ with DAG(
         conf={"month": "1998-12"},
     )
 
-    check_raw_files >> bronze >> silver >> gold >> quality_gate >> marts >> trigger_report
+    check_raw_files >> bronze >> silver >> gold >> marts >> trigger_report

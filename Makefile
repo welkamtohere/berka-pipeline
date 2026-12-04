@@ -9,8 +9,7 @@ load-bronze:
 pipeline:
 	dbt run --profiles-dir . --select path:models/silver path:models/gold
 	dbt test --profiles-dir . --select path:models/silver path:models/gold
-	python src/dq_checks.py
 	dbt run --profiles-dir . --select path:models/marts
 	dbt test --profiles-dir . --select path:models/marts
 test:
-	pytest -q
+	dbt test --profiles-dir .

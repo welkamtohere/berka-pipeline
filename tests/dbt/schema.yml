@@ -1,0 +1,15 @@
+version: 2
+
+# Deskripsi tes singular (file .sql di folder ini). Tes lulus kalau query-nya mengembalikan 0 baris.
+data_tests:
+  - name: assert_silver_row_count_sama_bronze
+    description: "Jumlah baris silver_trans sama dengan bronze.trans (tidak ada baris hilang atau dobel saat dibersihkan)."
+
+  - name: assert_fact_row_count_sama_bronze
+    description: "Jumlah baris fact_transactions sama dengan bronze.trans (tidak ada baris hilang atau dobel saat join ke dimensi)."
+
+  - name: assert_trans_date_dalam_rentang
+    description: "Semua trans_date di fakta berada di rentang data Berka, 1993-01-01 sampai 1998-12-31 (menangkap salah parse tanggal YYMMDD)."
+
+  - name: assert_cast_tidak_gagal
+    description: "Tidak ada nilai trans_id, account_id, amount, atau balance yang berisi di bronze tapi jadi NULL di silver karena TRY_CAST gagal."
