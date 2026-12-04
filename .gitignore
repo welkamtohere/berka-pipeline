@@ -13,3 +13,9 @@ dbt_internal_packages/
 CLAUDE.md
 support/
 .claude/
+
+# Hasil build dbt dan tes (dibuat ulang otomatis)
+target/
+logs/
+.user.yml
+.pytest_cache/
