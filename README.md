@@ -6,12 +6,12 @@ Pipeline data (ELT, batch) untuk dataset transaksi bank Berka: 8 file mentah (1.
 
 ```
 data/raw (8 file) --> MinIO (raw/berka/)            [sekali, di luar pipeline]
-data/raw ----------> bronze --> silver --> gold --> marts --> spike
-                     (STRING)   (bersih)   (star     (ringkasan)  (lonjakan)
+data/raw ----------> bronze --> silver --> gold --> marts
+                     (STRING)   (bersih)   (star     (ringkasan + lonjakan)
                                            schema)
                                    \__ quality gate (dbt test + dq_checks.py) __/
-marts + spike --> Dashboard (Streamlit)
-              --> Telegram (1 pesan per akhir bulan)
+marts --> Dashboard (Streamlit)
+      --> Telegram (1 pesan per akhir bulan)
 ```
 
 | Lapisan | Isi | Dibuat oleh |
@@ -19,7 +19,7 @@ marts + spike --> Dashboard (Streamlit)
 | bronze | data mentah apa adanya, semua kolom teks | `src/load_bronze.py` |
 | silver | `silver_trans`: tanggal, angka, dan arah transaksi (IN/OUT) dibersihkan | dbt `models/silver` |
 | gold | `fact_transactions` + 5 dimensi (`dim_date`, `dim_operation`, `dim_ksymbol`, `dim_district`, `dim_account`) | dbt `models/gold` |
-| marts | `daily_summary`, `monthly_summary`, `operation_summary`, `ksymbol_summary` | dbt `models/marts` |
+| marts | `daily_summary`, `monthly_summary`, `operation_summary`, `ksymbol_summary`, `spike_days` | dbt `models/marts` |
 
 Warehouse adalah DuckDB lokal (`data/berka.duckdb`). Semua tabel dibangun ulang penuh tiap run, jadi menjalankan ulang aman (idempotent).
 
@@ -71,12 +71,12 @@ cd airflow
 docker compose up -d      # UI: http://localhost:8081
 ```
 
-Dua DAG: `berka_pipeline` (bulanan: cek file, bronze, silver, gold, quality gate, marts, spike) yang memicu `berka_report` (Telegram). Jangan menjalankan `make pipeline` dan DAG bersamaan: DuckDB hanya mengizinkan satu penulis.
+Dua DAG: `berka_pipeline` (bulanan: cek file, bronze, silver, gold, quality gate, marts) yang memicu `berka_report` (Telegram). Jangan menjalankan `make pipeline` dan DAG bersamaan: DuckDB hanya mengizinkan satu penulis.
 
 ## Struktur
 
 ```
-src/       load_bronze.py, upload_raw.py, dq_checks.py, spike.py, notify_telegram.py
+src/       load_bronze.py, upload_raw.py, dq_checks.py, notify_telegram.py
 models/    sources.yml, silver/, gold/, marts/   (satu .sql dan satu .yml per model)
 airflow/   docker-compose.yaml, dags/            (dag_pipeline_berka.py, dag_report_berka.py)
 dashboard/ app.py

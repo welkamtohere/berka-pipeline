@@ -57,4 +57,25 @@ st.info(
     "akhir bulan (rutin: bunga dan biaya dibukukan saat itu)."
 )
 
+with st.expander("Lihat semua hari lonjakan"):
+    spike_list = query("""
+        SELECT summary_date                              AS tanggal,
+               transaction_count                         AS transaksi,
+               ROUND(avg_prev30, 1)                      AS rata2_30_hari_sebelumnya,
+               ROUND(transaction_count / avg_prev30, 1)  AS kali_lipat
+        FROM gold.spike_days
+        WHERE is_spike
+        ORDER BY summary_date DESC
+    """)
+    st.dataframe(spike_list, hide_index=True)
+
+st.caption("Transaksi harian 1998 (puncak = akhir bulan)")
+daily = query("""
+    SELECT summary_date AS tanggal, transaction_count AS transaksi
+    FROM gold.daily_summary
+    WHERE summary_date >= '1998-01-01'
+    ORDER BY summary_date
+""")
+st.line_chart(daily.set_index("tanggal"))
+
 st.caption(f"Waktu eksekusi skrip: {time.perf_counter() - T0:.2f} detik")

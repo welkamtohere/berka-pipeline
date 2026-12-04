@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: spike_days
+    description: "Semua hari dengan rata-rata 30 hari sebelumnya dan penanda lonjakan (is_spike)."
+    columns:
+      - name: summary_date
+        data_tests: [unique, not_null]
+      - name: transaction_count
+        data_tests: [not_null]

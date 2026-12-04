@@ -12,6 +12,5 @@ pipeline:
 	python src/dq_checks.py
 	dbt run --profiles-dir . --select path:models/marts
 	dbt test --profiles-dir . --select path:models/marts
-	python src/spike.py
 test:
 	pytest -q

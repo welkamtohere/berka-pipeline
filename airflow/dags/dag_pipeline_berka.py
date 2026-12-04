@@ -11,9 +11,7 @@ DAG 1: Pipeline (data mentah -> bronze -> silver -> gold -> marts)
         |
   quality_gate     <- src/dq_checks.py (gagal = pipeline berhenti)
         |
-  marts            <- dbt run + test (daily/monthly/operation/ksymbol summary)
-        |
-  spike            <- src/spike.py (gold.spike_days)
+  marts            <- dbt run + test (daily/monthly/operation/ksymbol summary, spike_days)
         |
   trigger_report   <- memulai berka_report
 
@@ -38,11 +36,12 @@ with DAG(
     gold = dbt_layer("gold", "path:models/gold")
     quality_gate = sh("quality_gate", "python src/dq_checks.py")
     marts = dbt_layer("marts", "path:models/marts")
-    spike = sh("spike", "python src/spike.py")
     trigger_report = TriggerDagRunOperator(
         task_id="trigger_report",
         trigger_dag_id="berka_report",
-        conf={"month": "{{ ds[:7] }}"},
+        # Data Berka berakhir di 1998-12, jadi laporan otomatis memakai bulan terakhir itu.
+        # ({{ ds[:7] }} akan menghasilkan bulan tahun berjalan yang tidak ada di data.)
+        conf={"month": "1998-12"},
     )
 
-    check_raw_files >> bronze >> silver >> gold >> quality_gate >> marts >> spike >> trigger_report
+    check_raw_files >> bronze >> silver >> gold >> quality_gate >> marts >> trigger_report
