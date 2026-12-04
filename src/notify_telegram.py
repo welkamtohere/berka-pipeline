@@ -16,12 +16,18 @@ def ambil_bulan(con, start, end):
     ).df()
     return df.to_dict("records")
 
+BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
+
+
 def bulan_lonjakan(con):
-    # himpunan year_month yang hari terakhirnya is_spike
-    rows = con.execute(
-        "SELECT strftime(summary_date, '%Y-%m') FROM gold.spike_days WHERE is_month_end AND is_spike"
-    ).fetchall()
-    return {r[0] for r in rows}
+    # {year_month: (tanggal, jumlah transaksi, rata-rata 30 hari sebelumnya)}
+    # untuk bulan yang hari terakhirnya is_spike
+    rows = con.execute("""
+        SELECT strftime(summary_date, '%Y-%m'), summary_date, transaction_count, avg_prev30
+        FROM gold.spike_days
+        WHERE is_month_end AND is_spike
+    """).fetchall()
+    return {r[0]: r[1:] for r in rows}
 
 def send_msg(row, ada_lonjakan):
     total = int(row["transaction_count"])
@@ -50,11 +56,15 @@ def send_msg(row, ada_lonjakan):
         f"⚠️ Saldo negatif: {neg:,} transaksi ({neg / total:.1%} dari total)",
     ]
     if ada_lonjakan:
+        tgl, jml, rata = ada_lonjakan
+        tanggal = f"{tgl.day} {BULAN[tgl.month - 1]} {tgl.year}"
         baris += [
             "",
             "📈 <b>Lonjakan akhir bulan (rutin)</b>",
-            "<i>Transaksi melonjak di akhir bulan karena bunga dan biaya "
-            "dibukukan serentak. Ini pola biasa, bukan anomali.</i>",
+            f"{tanggal}: <b>{jml:,}</b> transaksi, {jml / rata:.1f}x rata-rata "
+            f"30 hari sebelumnya ({rata:,.0f}).",
+            "<i>Bunga dan biaya dibukukan serentak di akhir bulan, jadi ini pola biasa, "
+            "bukan anomali.</i>",
         ]
     else:
         baris += [
@@ -83,7 +93,7 @@ def main():
     con = duckdb.connect(DB, read_only=True)
     lonjakan = bulan_lonjakan(con)
     for row in ambil_bulan(con, args.start, args.end):
-        teks = send_msg (row, row["year_month"] in lonjakan)
+        teks = send_msg(row, lonjakan.get(row["year_month"]))
         if args.dry_run:
             print(teks, "\n---")
         else:
